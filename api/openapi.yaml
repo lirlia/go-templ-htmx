@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Admin Tool API
-  version: 0.1.0
+  version: 0.2.0
 servers:
   - url: http://localhost:8080
 paths:
@@ -15,39 +15,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Healthz"
+
   /api/users:
     get:
       operationId: listUsers
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
       responses:
         "200":
           description: OK
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/UserList"
+              schema: { $ref: "#/components/schemas/UserList" }
     post:
       operationId: createUser
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: "#/components/schemas/UserCreate"
+            schema: { $ref: "#/components/schemas/UserCreate" }
       responses:
         "201":
           description: Created
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/User"
+              schema: { $ref: "#/components/schemas/User" }
+
   /api/users/{userId}:
     parameters:
       - name: userId
         in: path
         required: true
-        schema:
-          type: string
-          format: uuid
+        schema: { type: string, format: uuid }
     get:
       operationId: getUser
       responses:
@@ -55,55 +56,238 @@ paths:
           description: OK
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-        "404":
-          description: Not found
+              schema: { $ref: "#/components/schemas/User" }
+        "404": { description: Not found }
     delete:
       operationId: deleteUser
       responses:
-        "204":
-          description: Deleted
-        "404":
-          description: Not found
+        "204": { description: Deleted }
+        "404": { description: Not found }
+
+  /api/projects:
+    get:
+      operationId: listProjects
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProjectList" }
+    post:
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectCreate" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+
+  /api/projects/{projectId}:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getProject
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { description: Not found }
+    delete:
+      operationId: deleteProject
+      responses:
+        "204": { description: Deleted }
+        "404": { description: Not found }
+
+  /api/tasks:
+    get:
+      operationId: listTasks
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: projectId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: status, in: query, required: false, schema: { $ref: "#/components/schemas/TaskStatus" } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskList" }
+    post:
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TaskCreate" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+
+  /api/tasks/{taskId}:
+    parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getTask
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+        "404": { description: Not found }
+    delete:
+      operationId: deleteTask
+      responses:
+        "204": { description: Deleted }
+        "404": { description: Not found }
+
+  /api/activity:
+    get:
+      operationId: listActivity
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActivityList" }
+
 components:
   schemas:
     Healthz:
       type: object
       required: [ok]
       properties:
-        ok:
-          type: boolean
+        ok: { type: boolean }
+
+    Page:
+      type: object
+      required: [total, limit, offset]
+      properties:
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+
     User:
       type: object
       required: [id, email, name, createdAt]
       properties:
-        id:
-          type: string
-          format: uuid
-        email:
-          type: string
-          format: email
-        name:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
     UserCreate:
       type: object
       required: [email, name]
       properties:
-        email:
-          type: string
-          format: email
-        name:
-          type: string
+        email: { type: string, format: email }
+        name: { type: string }
     UserList:
-      type: object
-      required: [items]
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/User"
+      allOf:
+        - $ref: "#/components/schemas/Page"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/User" }
 
+    Project:
+      type: object
+      required: [id, key, name, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        key: { type: string }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
+    ProjectCreate:
+      type: object
+      required: [key, name]
+      properties:
+        key: { type: string }
+        name: { type: string }
+    ProjectList:
+      allOf:
+        - $ref: "#/components/schemas/Page"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Project" }
+
+    TaskStatus:
+      type: string
+      enum: [todo, doing, done, archived]
+
+    Task:
+      type: object
+      required: [id, title, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid, nullable: true }
+        title: { type: string }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+        createdAt: { type: string, format: date-time }
+    TaskCreate:
+      type: object
+      required: [title]
+      properties:
+        projectId: { type: string, format: uuid }
+        title: { type: string }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+    TaskList:
+      allOf:
+        - $ref: "#/components/schemas/Page"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Task" }
+
+    Activity:
+      type: object
+      required: [id, actor, action, entityType, entityId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actor: { type: string }
+        action: { type: string }
+        entityType: { type: string }
+        entityId: { type: string }
+        createdAt: { type: string, format: date-time }
+        meta:
+          type: object
+          additionalProperties: true
+    ActivityList:
+      allOf:
+        - $ref: "#/components/schemas/Page"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Activity" }

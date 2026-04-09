@@ -6,8 +6,9 @@ go + templ のMPAに、htmxで部分更新を足した「フロントエンド�
 
 - ログイン（cookieセッション / 単一管理者）
 - ダッシュボード
-- Users / Projects / Tasks の簡易CRUD（MPA + htmx）
+- Users の簡易CRUD（MPA + htmx）
 - JSON API（`/api`）は OpenAPI で定義し、生成コードを土台に実装
+- UIは Bootstrap（CDN）でシンプルに構築（JSは htmx のみ）
 
 ## 依存
 
@@ -37,5 +38,5 @@ make run
 - `internal/app`: HTML ルート（templ/htmx）
 - `internal/store`: DBアクセス（SQLite）
 - `api/openapi.yaml`: OpenAPI Schema
-- `web/`: templ と静的ファイル（Tailwind 出力）
+- `internal/app/views`: templ UI
 

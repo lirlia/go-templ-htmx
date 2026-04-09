@@ -9,6 +9,30 @@ type UserRow struct {
 	CreatedAt time.Time
 }
 
+type ProjectRow struct {
+	ID        string
+	Key       string
+	Name      string
+	CreatedAt time.Time
+}
+
+type TaskRow struct {
+	ID        string
+	ProjectID string
+	Title     string
+	Status    string
+	CreatedAt time.Time
+}
+
+type ActivityRow struct {
+	ID        string
+	Actor     string
+	Action    string
+	Entity    string
+	EntityID  string
+	CreatedAt time.Time
+}
+
 templ DashboardPage() {
 	@Layout("Dashboard") {
 		@AppShell("dashboard") {
@@ -114,5 +138,234 @@ templ UserTr(u UserRow) {
 			>削除</button>
 		</td>
 	</tr>
+}
+
+templ ProjectsPage(items []ProjectRow, q string, errorMsg string) {
+	@Layout("Projects") {
+		@AppShell("projects") {
+			<div class="d-flex align-items-center justify-content-between gap-3">
+				<h1 class="h3 mb-0">Projects</h1>
+			</div>
+
+			if errorMsg != "" {
+				<div class="alert alert-danger mt-3 py-2" role="alert">{ errorMsg }</div>
+			}
+
+			<div class="card mt-3">
+				<div class="card-body">
+					<form class="row g-2" method="get" action="/admin/projects">
+						<div class="col-12 col-md-8">
+							<input class="form-control" name="q" placeholder="search key/name" value={ q } />
+						</div>
+						<div class="col-12 col-md-4 d-grid">
+							<button class="btn btn-outline-primary">検索</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mt-3">
+				<div class="card-body">
+					<h2 class="h6 mb-3">新規作成</h2>
+					<form class="row g-2" hx-post="/admin/projects" hx-target="#projects-tbody" hx-swap="beforeend">
+						<div class="col-12 col-md-3">
+							<input class="form-control" name="key" placeholder="KEY (e.g. CORE)" />
+						</div>
+						<div class="col-12 col-md-6">
+							<input class="form-control" name="name" placeholder="Name" />
+						</div>
+						<div class="col-12 col-md-3 d-grid">
+							<button class="btn btn-primary">追加</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mt-3">
+				<div class="table-responsive">
+					<table class="table mb-0 align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>Key</th>
+								<th>Name</th>
+								<th>Created</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="projects-tbody">
+							for _, p := range items {
+								@ProjectTr(p)
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	}
+}
+
+templ ProjectTr(p ProjectRow) {
+	<tr id={ "project-" + p.ID }>
+		<td><code>{ p.Key }</code></td>
+		<td>{ p.Name }</td>
+		<td class="text-secondary">{ p.CreatedAt.Format(time.RFC3339) }</td>
+		<td>
+			<button class="btn btn-sm btn-outline-danger"
+				hx-delete={ "/admin/projects/" + p.ID }
+				hx-target={ "#project-" + p.ID }
+				hx-swap="outerHTML"
+			>削除</button>
+		</td>
+	</tr>
+}
+
+templ TasksPage(items []TaskRow, q string, status string, errorMsg string) {
+	@Layout("Tasks") {
+		@AppShell("tasks") {
+			<div class="d-flex align-items-center justify-content-between gap-3">
+				<h1 class="h3 mb-0">Tasks</h1>
+			</div>
+
+			if errorMsg != "" {
+				<div class="alert alert-danger mt-3 py-2" role="alert">{ errorMsg }</div>
+			}
+
+			<div class="card mt-3">
+				<div class="card-body">
+					<form class="row g-2" method="get" action="/admin/tasks">
+						<div class="col-12 col-md-6">
+							<input class="form-control" name="q" placeholder="search title" value={ q } />
+						</div>
+						<div class="col-12 col-md-3">
+							<select class="form-select" name="status">
+								<option value="" selected?={ status == "" }>all</option>
+								<option value="todo" selected?={ status == "todo" }>todo</option>
+								<option value="doing" selected?={ status == "doing" }>doing</option>
+								<option value="done" selected?={ status == "done" }>done</option>
+								<option value="archived" selected?={ status == "archived" }>archived</option>
+							</select>
+						</div>
+						<div class="col-12 col-md-3 d-grid">
+							<button class="btn btn-outline-primary">検索</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mt-3">
+				<div class="card-body">
+					<h2 class="h6 mb-3">新規作成</h2>
+					<form class="row g-2" hx-post="/admin/tasks" hx-target="#tasks-tbody" hx-swap="beforeend">
+						<div class="col-12 col-md-7">
+							<input class="form-control" name="title" placeholder="Title" />
+						</div>
+						<div class="col-12 col-md-3">
+							<select class="form-select" name="status">
+								<option value="todo" selected>todo</option>
+								<option value="doing">doing</option>
+								<option value="done">done</option>
+								<option value="archived">archived</option>
+							</select>
+						</div>
+						<div class="col-12 col-md-2 d-grid">
+							<button class="btn btn-primary">追加</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mt-3">
+				<div class="table-responsive">
+					<table class="table mb-0 align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>Title</th>
+								<th>Status</th>
+								<th>Created</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="tasks-tbody">
+							for _, t := range items {
+								@TaskTr(t)
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	}
+}
+
+templ TaskTr(t TaskRow) {
+	<tr id={ "task-" + t.ID }>
+		<td>{ t.Title }</td>
+		<td><span class={ statusBadgeClass(t.Status) }>{ t.Status }</span></td>
+		<td class="text-secondary">{ t.CreatedAt.Format(time.RFC3339) }</td>
+		<td>
+			<button class="btn btn-sm btn-outline-danger"
+				hx-delete={ "/admin/tasks/" + t.ID }
+				hx-target={ "#task-" + t.ID }
+				hx-swap="outerHTML"
+			>削除</button>
+		</td>
+	</tr>
+}
+
+func statusBadgeClass(st string) string {
+	base := "badge"
+	switch st {
+	case "todo":
+		return base + " text-bg-secondary"
+	case "doing":
+		return base + " text-bg-warning"
+	case "done":
+		return base + " text-bg-success"
+	case "archived":
+		return base + " text-bg-dark"
+	default:
+		return base + " text-bg-secondary"
+	}
+}
+
+templ ActivityPage(items []ActivityRow, errorMsg string) {
+	@Layout("Activity") {
+		@AppShell("activity") {
+			<div class="d-flex align-items-center justify-content-between gap-3">
+				<h1 class="h3 mb-0">Activity</h1>
+			</div>
+
+			if errorMsg != "" {
+				<div class="alert alert-danger mt-3 py-2" role="alert">{ errorMsg }</div>
+			}
+
+			<div class="card mt-3">
+				<div class="table-responsive">
+					<table class="table mb-0 align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>When</th>
+								<th>Actor</th>
+								<th>Action</th>
+								<th>Entity</th>
+								<th>Entity ID</th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, a := range items {
+								<tr>
+									<td class="text-secondary">{ a.CreatedAt.Format(time.RFC3339) }</td>
+									<td>{ a.Actor }</td>
+									<td><code>{ a.Action }</code></td>
+									<td>{ a.Entity }</td>
+									<td class="text-secondary"><code>{ a.EntityID }</code></td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	}
 }
 

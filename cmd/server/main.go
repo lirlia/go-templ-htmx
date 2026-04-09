@@ -25,8 +25,7 @@ func main() {
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second))
 
-	// Static assets (Tailwind output).
-	// (no local CSS assets)
+	// (no local CSS assets; UIはBootstrap CDN)
 
 	dbURL := env("DATABASE_URL", "file:app.db?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)")
 	store, err := sqlstore.Open(dbURL)
