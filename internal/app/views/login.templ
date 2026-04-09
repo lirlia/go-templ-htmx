@@ -1,0 +1,33 @@
+package views
+
+templ LoginPage(errorMsg string) {
+	@Layout("Login") {
+		<div class="container py-5">
+			<div class="row justify-content-center">
+				<div class="col-12 col-md-6 col-lg-5">
+					<div class="card shadow-sm">
+						<div class="card-body p-4">
+							<h1 class="h4 mb-3">ログイン</h1>
+				if errorMsg != "" {
+							<div class="alert alert-danger py-2" role="alert">{ errorMsg }</div>
+				}
+							<form class="mt-3" method="post" action="/login">
+								<div class="mb-3">
+									<label class="form-label">ユーザー名</label>
+									<input class="form-control" name="username" autocomplete="username" />
+								</div>
+								<div class="mb-3">
+									<label class="form-label">パスワード</label>
+									<input class="form-control" type="password" name="password" autocomplete="current-password" />
+								</div>
+								<button class="btn btn-primary w-100">ログイン</button>
+				</form>
+							<p class="mt-3 mb-0 small text-secondary">開発用: ADMIN_USERNAME/ADMIN_PASSWORD</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}
+

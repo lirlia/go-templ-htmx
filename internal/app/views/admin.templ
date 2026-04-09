@@ -1,0 +1,118 @@
+package views
+
+import "time"
+
+type UserRow struct {
+	ID        string
+	Email     string
+	Name      string
+	CreatedAt time.Time
+}
+
+templ DashboardPage() {
+	@Layout("Dashboard") {
+		@AppShell("dashboard") {
+			<h1 class="h3 mb-3">ダッシュボード</h1>
+			<div class="row g-3">
+				<div class="col-12 col-md-4">
+					<div class="card">
+						<div class="card-body">
+							<div class="text-secondary small">状態</div>
+							<div class="fw-semibold mt-1">OK</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="card">
+						<div class="card-body">
+							<div class="text-secondary small">メモ</div>
+							<div class="mt-1">MPA + htmx で部分更新します</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-md-4">
+					<div class="card">
+						<div class="card-body">
+							<div class="text-secondary small">API</div>
+							<div class="mt-1"><a href="/api/healthz">/api/healthz</a></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+	}
+}
+
+templ UsersPage(users []UserRow, errorMsg string) {
+	@Layout("Users") {
+		@AppShell("users") {
+			<div class="d-flex align-items-center justify-content-between gap-3">
+				<h1 class="h3 mb-0">Users</h1>
+			</div>
+
+			if errorMsg != "" {
+				<div class="alert alert-danger mt-3 py-2" role="alert">{ errorMsg }</div>
+			}
+
+			<div class="card mt-3">
+				<div class="card-body">
+					<h2 class="h6 mb-3">新規作成</h2>
+				<form
+					class="row g-2"
+					hx-post="/admin/users"
+					hx-target="#users-tbody"
+					hx-swap="beforeend"
+				>
+					<div class="col-12 col-md-4">
+						<input class="form-control" name="email" placeholder="email" />
+					</div>
+					<div class="col-12 col-md-4">
+						<input class="form-control" name="name" placeholder="name" />
+					</div>
+					<div class="col-12 col-md-4 d-grid">
+						<button class="btn btn-primary">追加</button>
+					</div>
+				</form>
+					<p class="small text-secondary mt-2 mb-0">htmxで行追加（ページ全体はリロードしません）</p>
+				</div>
+			</div>
+
+			<div class="card mt-3">
+				<div class="table-responsive">
+					<table class="table mb-0 align-middle">
+					<thead class="table-light">
+						<tr>
+							<th>Email</th>
+							<th>Name</th>
+							<th>Created</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody id="users-tbody">
+						for _, u := range users {
+							@UserTr(u)
+						}
+					</tbody>
+				</table>
+				</div>
+			</div>
+		}
+	}
+}
+
+templ UserTr(u UserRow) {
+	<tr id={ "user-" + u.ID }>
+		<td>{ u.Email }</td>
+		<td>{ u.Name }</td>
+		<td class="text-secondary">{ u.CreatedAt.Format(time.RFC3339) }</td>
+		<td>
+			<button
+				class="btn btn-sm btn-outline-danger"
+				hx-delete={ "/admin/users/" + u.ID }
+				hx-target={ "#user-" + u.ID }
+				hx-swap="outerHTML"
+			>削除</button>
+		</td>
+	</tr>
+}
+
