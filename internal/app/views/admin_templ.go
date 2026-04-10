@@ -86,7 +86,7 @@ func DashboardPage() templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"h3 mb-3\">ダッシュボード</h1><div class=\"row g-3\"><div class=\"col-12 col-md-4\"><div class=\"card\"><div class=\"card-body\"><div class=\"text-secondary small\">状態</div><div class=\"fw-semibold mt-1\">OK</div></div></div></div><div class=\"col-12 col-md-4\"><div class=\"card\"><div class=\"card-body\"><div class=\"text-secondary small\">メモ</div><div class=\"mt-1\">MPA + htmx で部分更新します</div></div></div></div><div class=\"col-12 col-md-4\"><div class=\"card\"><div class=\"card-body\"><div class=\"text-secondary small\">API</div><div class=\"mt-1\"><a href=\"/api/healthz\">/api/healthz</a></div></div></div></div></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"h3 mb-3\">ダッシュボード</h1><div class=\"row g-3\"><div class=\"col-12 col-md-4\"><div class=\"card\"><div class=\"card-body\"><div class=\"text-secondary small\">状態</div><div class=\"fw-semibold mt-1\">OK</div></div></div></div><div class=\"col-12 col-md-4\"><div class=\"card\"><div class=\"card-body\"><div class=\"text-secondary small\">メモ</div><div class=\"mt-1\">MPA + htmx で部分更新します</div></div></div></div><div class=\"col-12 col-md-4\"><div class=\"card\"><div class=\"card-body\"><div class=\"text-secondary small\">機能</div><div class=\"mt-1\">HTMLのみ（htmx）で動きます</div></div></div></div></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

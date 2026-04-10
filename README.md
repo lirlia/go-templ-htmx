@@ -6,8 +6,8 @@ go + templ のMPAに、htmxで部分更新を足した「フロントエンド�
 
 - ログイン（cookieセッション / 単一管理者）
 - ダッシュボード
-- Users の簡易CRUD（MPA + htmx）
-- JSON API（`/api`）は OpenAPI で定義し、生成コードを土台に実装
+- Users / Projects / Tasks の簡易CRUD（MPA + htmx）
+- Activity（監査ログ）表示
 - UIは Bootstrap（CDN）でシンプルに構築（JSは htmx のみ）
 
 ## 依存
@@ -18,11 +18,20 @@ go + templ のMPAに、htmxで部分更新を足した「フロントエンド�
 
 ```bash
 make tools
-make gen
+make templ
 make run
 ```
 
 起動後は `http://localhost:8080`。
+
+## 画面
+
+- `http://localhost:8080/login`
+- `http://localhost:8080/admin`
+- `http://localhost:8080/admin/users`
+- `http://localhost:8080/admin/projects`
+- `http://localhost:8080/admin/tasks`
+- `http://localhost:8080/admin/activity`
 
 ## 設定（環境変数）
 
@@ -34,9 +43,7 @@ make run
 ## ディレクトリ
 
 - `cmd/server`: エントリポイント
-- `internal/api`: OpenAPI 生成コード + 実装
 - `internal/app`: HTML ルート（templ/htmx）
 - `internal/store`: DBアクセス（SQLite）
-- `api/openapi.yaml`: OpenAPI Schema
 - `internal/app/views`: templ UI
 

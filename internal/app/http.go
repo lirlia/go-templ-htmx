@@ -48,15 +48,12 @@ func (s *Server) RegisterRoutes(r chi.Router) {
 		r.Get("/admin/users", s.getUsers)
 		r.Post("/admin/users", s.postUsers)
 		r.Delete("/admin/users/{id}", s.deleteUser)
-
 		r.Get("/admin/projects", s.getProjects)
 		r.Post("/admin/projects", s.postProjects)
 		r.Delete("/admin/projects/{id}", s.deleteProject)
-
 		r.Get("/admin/tasks", s.getTasks)
 		r.Post("/admin/tasks", s.postTasks)
 		r.Delete("/admin/tasks/{id}", s.deleteTask)
-
 		r.Get("/admin/activity", s.getActivity)
 	})
 }
@@ -117,8 +114,6 @@ func (s *Server) postUsers(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-
-	// htmx: 行だけ返す（usersページのtbodyにappendされる）
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	views.UserTr(u).Render(r.Context(), w)
 }
@@ -138,7 +133,6 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	// htmx: 対象行を空にして消す
 	w.WriteHeader(http.StatusOK)
 }
 
