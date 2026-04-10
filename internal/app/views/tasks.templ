@@ -1,0 +1,96 @@
+package views
+
+import (
+	"time"
+
+	"go-templ-htmx-admin/internal/app/routes"
+	"go-templ-htmx-admin/internal/app/views/components"
+)
+
+templ TasksPage(items []TaskRow, q string, status string, errorMsg string) {
+	@Layout("Tasks") {
+		@AppShell("tasks") {
+			@components.PageHeading("Tasks")
+			@components.AlertDanger(errorMsg)
+
+			<div class="card mt-3">
+				<div class="card-body">
+					<form class="row g-2" method="get" action={ routes.AdminTasks() }>
+						<div class="col-12 col-md-6">
+							<input class="form-control" name="q" placeholder="search title" value={ q } />
+						</div>
+						<div class="col-12 col-md-3">
+							<select class="form-select" name="status">
+								<option value="" selected?={ status == "" }>all</option>
+								<option value="todo" selected?={ status == "todo" }>todo</option>
+								<option value="doing" selected?={ status == "doing" }>doing</option>
+								<option value="done" selected?={ status == "done" }>done</option>
+								<option value="archived" selected?={ status == "archived" }>archived</option>
+							</select>
+						</div>
+						<div class="col-12 col-md-3 d-grid">
+							<button class="btn btn-outline-primary">検索</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mt-3">
+				<div class="card-body">
+					<h2 class="h6 mb-3">新規作成</h2>
+					<form class="row g-2" hx-post={ routes.AdminTasks() } hx-target="#tasks-tbody" hx-swap="beforeend">
+						<div class="col-12 col-md-7">
+							<input class="form-control" name="title" placeholder="Title" />
+						</div>
+						<div class="col-12 col-md-3">
+							<select class="form-select" name="status">
+								<option value="todo" selected>todo</option>
+								<option value="doing">doing</option>
+								<option value="done">done</option>
+								<option value="archived">archived</option>
+							</select>
+						</div>
+						<div class="col-12 col-md-2 d-grid">
+							<button class="btn btn-primary">追加</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mt-3">
+				<div class="table-responsive">
+					<table class="table mb-0 align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>Title</th>
+								<th>Status</th>
+								<th>Created</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="tasks-tbody">
+							for _, t := range items {
+								@TaskTr(t)
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	}
+}
+
+templ TaskTr(t TaskRow) {
+	<tr id={ "task-" + t.ID }>
+		<td>{ t.Title }</td>
+		<td><span class={ TaskStatusBadgeClass(t.Status) }>{ t.Status }</span></td>
+		<td class="text-secondary">{ t.CreatedAt.Format(time.RFC3339) }</td>
+		<td>
+			<button class="btn btn-sm btn-outline-danger"
+				hx-delete={ routes.AdminTaskID(t.ID) }
+				hx-target={ "#task-" + t.ID }
+				hx-swap="outerHTML"
+			>削除</button>
+		</td>
+	</tr>
+}

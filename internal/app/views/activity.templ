@@ -1,0 +1,43 @@
+package views
+
+import (
+	"time"
+
+	"go-templ-htmx-admin/internal/app/views/components"
+)
+
+templ ActivityPage(items []ActivityRow, errorMsg string) {
+	@Layout("Activity") {
+		@AppShell("activity") {
+			@components.PageHeading("Activity")
+			@components.AlertDanger(errorMsg)
+
+			<div class="card mt-3">
+				<div class="table-responsive">
+					<table class="table mb-0 align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>When</th>
+								<th>Actor</th>
+								<th>Action</th>
+								<th>Entity</th>
+								<th>Entity ID</th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, a := range items {
+								<tr>
+									<td class="text-secondary">{ a.CreatedAt.Format(time.RFC3339) }</td>
+									<td>{ a.Actor }</td>
+									<td><code>{ a.Action }</code></td>
+									<td>{ a.Entity }</td>
+									<td class="text-secondary"><code>{ a.EntityID }</code></td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+	}
+}
